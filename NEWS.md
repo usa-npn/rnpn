@@ -1,5 +1,6 @@
 # rnpn (development version)
 
+* The `output_path` argument of `npn_download_geospatial()` has been deprecated in favor of `download_path` for uniformity (#102).
 * Reverts required R version from ≥ 4.1.0 to ≥ 3.5.0.
 
 # rnpn 1.4.1

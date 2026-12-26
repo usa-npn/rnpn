@@ -111,7 +111,7 @@ npn_download_geospatial(
   coverage_id = 'si-x:lilac_leaf_ncep_historic',
   date = '2016-12-31',
   format = 'geotiff',
-  output_path = './six-test-raster.tiff'
+  download_path = './six-test-raster.tiff'
 )
 ```
 

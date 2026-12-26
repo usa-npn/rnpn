@@ -84,10 +84,11 @@ npn_get_layer_details <- function() {
 #'   from the [npn_get_layer_details()] function.
 #' @param format The output format of the raster layer retrieved. Defaults to
 #'   `"GeoTIFF"`.
-#' @param output_path Optional value. When set, the raster will be piped to the
+#' @param download_path Optional value. When set, the raster will be piped to the
 #'   file path specified. When left unset, this function will return a
 #'   [terra::SpatRaster] object.
-#' @returns returns nothing when `output_path` is set, otherwise a
+#' @param output_path Deprecated. Use `download_path` instead.
+#' @returns returns nothing when `download_path` is set, otherwise a
 #'   [terra::SpatRaster] object meeting the `coverage_id`, `date` and `format`
 #'   parameters specified.
 #' @examples \dontrun{
@@ -97,7 +98,18 @@ npn_get_layer_details <- function() {
 npn_download_geospatial <- function (coverage_id,
                                      date,
                                      format = "geotiff",
-                                     output_path = NULL) {
+                                     download_path = NULL,
+                                     output_path = deprecated()) {
+  if (lifecycle::is_present(output_path)) {
+    lifecycle::deprecate_warn(
+      "1.4.2",
+      "npn_download_geospatial(output_path = )",
+      "npn_download_geospatial(download_path = )"
+    )
+    if (missing(download_path)) {
+      download_path <- output_path
+    }
+  }
 
   #logic to handle `date` being possibly a date or possible an integer DOY
   if (!is.null(date) && toString(date) != "") {
@@ -122,15 +134,15 @@ npn_download_geospatial <- function (coverage_id,
     )
 
   tryCatch({
-    if (is.null(output_path)) {
-      rlang::check_installed("terra", reason = "when `output_path` is `NULL`")
+    if (is.null(download_path)) {
+      rlang::check_installed("terra", reason = "when `download_path` is `NULL`")
       z <- tempfile()
       resp <- httr2::req_perform(req, path = z)
       ras <- terra::rast(z)
       return(ras)
     } else {
-      resp <- httr2::req_perform(req, path = output_path)
-      #TODO return output_path?
+      resp <- httr2::req_perform(req, path = download_path)
+      #TODO return download_path?
     }
   }, error = function(msg) { #TODO use httr2 for error handling
     message(
