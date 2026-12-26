@@ -100,7 +100,7 @@ But if you're looking at a specific year, such as a current year layer, it makes
 npn_download_geospatial(
  'gdd:agdd',
  '2018-05-05',
- output_path='20180505-agdd-value.tiff'
+ download_path='20180505-agdd-value.tiff'
 )
 ```
 

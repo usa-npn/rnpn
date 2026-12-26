@@ -8,7 +8,8 @@ npn_download_geospatial(
   coverage_id,
   date,
   format = "geotiff",
-  output_path = NULL
+  download_path = NULL,
+  output_path = deprecated()
 )
 }
 \arguments{
@@ -25,12 +26,14 @@ from the \code{\link[=npn_get_layer_details]{npn_get_layer_details()}} function.
 \item{format}{The output format of the raster layer retrieved. Defaults to
 \code{"GeoTIFF"}.}
 
-\item{output_path}{Optional value. When set, the raster will be piped to the
+\item{download_path}{Optional value. When set, the raster will be piped to the
 file path specified. When left unset, this function will return a
 \link[terra:SpatRaster-class]{terra::SpatRaster} object.}
+
+\item{output_path}{Deprecated. Use \code{download_path} instead.}
 }
 \value{
-returns nothing when \code{output_path} is set, otherwise a
+returns nothing when \code{download_path} is set, otherwise a
 \link[terra:SpatRaster-class]{terra::SpatRaster} object meeting the \code{coverage_id}, \code{date} and \code{format}
 parameters specified.
 }

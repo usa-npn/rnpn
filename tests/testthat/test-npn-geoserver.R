@@ -23,7 +23,7 @@ test_that("npn_download_geospatial works", {
     npn_download_geospatial(
       "gdd:agdd",
       date = "2018-05-05",
-      output_path = test_tiff
+      download_path = test_tiff
     )
     expect_true(file.exists(test_tiff))
     file_raster <- terra::rast(test_tiff)
@@ -49,14 +49,14 @@ test_that("npn_download_geospatial format param working", {
     npn_download_geospatial(
       "gdd:30yr_avg_agdd_50f",
       date = "5",
-      output_path = "testing.tiff"
+      download_path = "testing.tiff"
     )
     tiff_size <- file.size("testing.tiff")
     npn_download_geospatial(
       "gdd:30yr_avg_agdd_50f",
       date = "1,3",
       format = "application/x-netcdf",
-      output_path = "testing.netcdf"
+      download_path = "testing.netcdf"
     )
     netcdf_size <- file.size("testing.netcdf")
   })
@@ -78,6 +78,52 @@ test_that("npn_download_geospatial format param working", {
   # during our install of the new Geoserver), so still a useful test to have.
 
   expect_lt(abs((tiff_size * 2) - netcdf_size), 700000)
+})
+
+
+test_that("npn_download_geospatial download_path and deprecated output_path work", {
+  withr::local_options(lifecycle_verbosity = "warning")
+  captured_path <- NULL
+  local_mocked_bindings(
+    req_perform = function(req, path = NULL, ...) {
+      captured_path <<- path
+      if (!is.null(path)) {
+        writeBin(as.raw(1:4), path)
+      }
+      httr2::response(200L)
+    },
+    .package = "httr2"
+  )
+
+  dl_path <- withr::local_tempfile(fileext = ".tiff")
+  expect_no_warning(
+    npn_download_geospatial(
+      "gdd:agdd",
+      date = "2018-05-05",
+      download_path = dl_path
+    )
+  )
+  expect_identical(captured_path, dl_path)
+  expect_true(file.exists(dl_path))
+
+  pos_path <- withr::local_tempfile(fileext = ".tiff")
+  expect_no_warning(
+    npn_download_geospatial("gdd:agdd", "2018-05-05", "geotiff", pos_path)
+  )
+  expect_identical(captured_path, pos_path)
+  expect_true(file.exists(pos_path))
+
+  old_path <- withr::local_tempfile(fileext = ".tiff")
+  expect_warning(
+    npn_download_geospatial(
+      "gdd:agdd",
+      date = "2018-05-05",
+      output_path = old_path
+    ),
+    class = "lifecycle_warning_deprecated"
+  )
+  expect_identical(captured_path, old_path)
+  expect_true(file.exists(old_path))
 })
 
 
